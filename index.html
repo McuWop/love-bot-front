@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>🎀 Для тебя</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #ffe6f2, #fff0f6);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      color: #333;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    h1 { 
+      margin: 15px 0 5px 0;
+      font-size: 70px;
+      font-weight: bold;
+    }
+    
+    .subtitle {
+      font-size: 24px;
+      color: #666;
+      margin: 0 0 20px 0;
+      font-style: italic;
+    }
+    
+    .background-decorations {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .floating-heart {
+      position: absolute;
+      font-size: 300px;
+      color: rgba(255, 126, 185, 0.3);
+      animation: float-heart 6s ease-in-out infinite;
+    }
+    
+    @keyframes float-heart {
+      0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.3; }
+      50% { transform: translateY(-20px) rotate(10deg); opacity: 0.6; }
+    }
+    
+    .falling-heart {
+      position: absolute;
+      font-size: 40px;
+      color: #ff3366;
+      animation: falling-heart 8s linear infinite;
+      pointer-events: none;
+    }
+    
+    .rising-heart {
+      position: absolute;
+      font-size: 40px;
+      color: #ff3366;
+      animation: rising-heart 8s linear infinite;
+      pointer-events: none;
+    }
+    
+    /* Скрываем фоновые сердечки когда активна любая секция */
+    .background-hearts-hidden .falling-heart,
+    .background-hearts-hidden .rising-heart {
+      display: none;
+    }
+    
+    @keyframes falling-heart {
+      0% { 
+        transform: translateY(-100px) rotate(0deg); 
+        opacity: 0; 
+      }
+      10% { 
+        opacity: 1; 
+      }
+      90% { 
+        opacity: 1; 
+      }
+      100% { 
+        transform: translateY(100vh) rotate(360deg); 
+        opacity: 0; 
+      }
+    }
+    
+    @keyframes rising-heart {
+      0% { 
+        transform: translateY(100vh) rotate(0deg); 
+        opacity: 0; 
+      }
+      10% { 
+        opacity: 1; 
+      }
+      90% { 
+        opacity: 1; 
+      }
+      100% { 
+        transform: translateY(-100px) rotate(-360deg); 
+        opacity: 0; 
+      }
+    }
+    
+    .menu, .section { 
+      display: none;
+      max-width: 100%;
+    }
+    
+    .menu.active { 
+      display: flex;
+    }
+    
+    .section.active { 
+      display: flex;
+    }
+    
+    .menu {
+      flex-direction: column;
+      gap: 30px;
+      align-items: center;
+      flex: 1;
+      justify-content: center;
+      padding: 30px;
+    }
+    
+    .menu-decorator {
+      font-size: 100px;
+      color: #ff7eb9;
+      margin: 10px 0;
+      opacity: 0.7;
+    }
+    
+    .menu button {
+      width: 100%;
+      max-width: 600px;
+      height: 200px;
+      font-size: 70px;
+      padding: 70px 50px;
+      margin: 0;
+    }
+    
+    .section {
+      flex-direction: column;
+      padding: 20px;
+      flex: 1;
+    }
+    
+    .menu:not(.active) {
+      display: none !important;
+    }
+    
+    button {
+      margin: 10px;
+      padding: 30px 20px;
+      border: none;
+      border-radius: 30px;
+      font-size: 40px;
+      cursor: pointer;
+      background: #ff7eb9;
+      color: white;
+      transition: 0.3s;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      width: 48%;
+      font-weight: 600;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    button:hover, button:active { 
+      background: #ff4da6; 
+      transform: scale(1.02);
+    }
+    
+    .back-button {
+      margin-top: auto;
+      padding: 30px 20px;
+      background: #ff4da6;
+      border: none;
+      border-radius: 30px;
+      color: white;
+      font-size: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      width: 48%;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .back-button.single {
+      width: 100%;
+    }
+    
+    .button-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: auto;
+    }
+    
+    .text-area {
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 25px;
+      padding: 30px;
+      margin: 25px 0;
+      min-height: 120px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+    }
+    
+    .cat {
+      width: 800px;
+      height: 800px;
+      object-fit: cover;
+      cursor: pointer;
+      margin: 30px auto;
+      display: block;
+      border-radius: 25px;
+      transition: transform 0.3s;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+    
+    .cat:hover, .cat:active { 
+      transform: scale(1.05);
+    }
+    
+    .cat-container {
+      position: relative;
+      display: inline-block;
+      margin: 20px 0;
+    }
+    
+    .hearts { 
+      font-size: 80px;
+      animation: float 2s ease-out forwards;
+      position: absolute;
+      pointer-events: none;
+      z-index: 10;
+    }
+    
+    @keyframes float {
+      from { 
+        opacity: 1; 
+        transform: translateY(0) scale(1);
+      }
+      to { 
+        opacity: 0; 
+        transform: translateY(-60px) scale(1.2);
+      }
+    }
+    
+    .letter { 
+      font-size: 90px;
+      margin: 20px auto;
+      line-height: 1.6;
+      text-align: center;
+      max-width: 90%;
+      padding: 0 20px;
+    }
+    
+    p { 
+      font-size: 90px;
+      margin: 25px 0;
+      line-height: 1.6;
+      padding: 0 20px;
+    }
+    
+    h2 {
+      margin: 30px 0;
+      font-size: 36px;
+      font-weight: bold;
+    }
+    
+    /* Адаптивность для мобильных устройств */
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      .menu {
+        padding: 20px;
+        gap: 15px;
+      }
+      
+      h1 {
+        font-size: 50px;
+        margin: 20px 0;
+      }
+      
+      .menu button {
+        width: 100%;
+        max-width: 450px;
+        height: 170px;
+        font-size: 50px;
+        padding: 60px 40px;
+        margin: 0;
+      }
+      
+      .menu {
+        gap: 25px;
+      }
+      
+      .subtitle {
+        font-size: 20px;
+        margin: 0 0 15px 0;
+      }
+      
+      .menu-decorator {
+        font-size: 80px;
+      }
+      
+      .floating-heart {
+        font-size: 250px;
+      }
+      
+      .falling-heart, .rising-heart {
+        font-size: 30px;
+      }
+      
+      button {
+        padding: 25px 15px;
+        font-size: 32px;
+        margin: 5px;
+        width: 48%;
+        height: 90px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      
+      .back-button {
+        padding: 25px 15px;
+        font-size: 32px;
+        height: 90px;
+        width: 48%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      
+      .cat {
+        width: 600px;
+        height: 600px;
+      }
+      
+      .letter {
+        font-size: 24px;
+        margin: 25px auto;
+        padding: 15px;
+      }
+      
+      p {
+        font-size: 24px;
+        padding: 0 15px;
+      }
+      
+      h2 {
+        font-size: 30px;
+        margin: 25px 0;
+      }
+      
+      .text-area {
+        padding: 25px;
+        min-height: 100px;
+      }
+      
+      .hearts {
+        font-size: 70px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎀 Для тебя, Сезима 🎀</h1>
+  <p class="subtitle">Выбери что-то приятное для себя</p>
+
+  <!-- Фоновые декорации -->
+  <div class="background-decorations">
+    <div class="floating-heart" style="top: 10%; left: 10%; animation-delay: 0s;">💕</div>
+    <div class="floating-heart" style="top: 20%; right: 15%; animation-delay: 2s;">🌸</div>
+    <div class="floating-heart" style="top: 60%; left: 5%; animation-delay: 4s;">✨</div>
+    <div class="floating-heart" style="top: 80%; right: 10%; animation-delay: 1s;">💖</div>
+    <div class="floating-heart" style="top: 40%; left: 20%; animation-delay: 3s;">🦋</div>
+    
+    <!-- Падающие сердечки -->
+    <div class="falling-heart" style="left: 10%; animation-delay: 0s;">❤️</div>
+    <div class="falling-heart" style="left: 30%; animation-delay: 2s;">❤️</div>
+    <div class="falling-heart" style="left: 50%; animation-delay: 4s;">❤️</div>
+    <div class="falling-heart" style="left: 70%; animation-delay: 6s;">❤️</div>
+    <div class="falling-heart" style="left: 90%; animation-delay: 1s;">❤️</div>
+    
+    <!-- Поднимающиеся сердечки -->
+    <div class="rising-heart" style="left: 15%; animation-delay: 1s;">❤️</div>
+    <div class="rising-heart" style="left: 35%; animation-delay: 3s;">❤️</div>
+    <div class="rising-heart" style="left: 55%; animation-delay: 5s;">❤️</div>
+    <div class="rising-heart" style="left: 75%; animation-delay: 7s;">❤️</div>
+    <div class="rising-heart" style="left: 95%; animation-delay: 2s;">❤️</div>
+  </div>
+
+  <!-- Главное меню -->
+  <div class="menu active" id="menu">
+    <button onclick="openSection('compliments')">💌 Комплименты</button>
+    <div class="menu-decorator">💕 ✨ 💕</div>
+    <button onclick="openSection('horoscope')">🔮 Гороскоп</button>
+    <div class="menu-decorator">🌸 ✨ 🌸</div>
+    <button onclick="openSection('cat')">🐱 Погладь щеночка</button>
+    <div class="menu-decorator">💖 ✨ 💖</div>
+    <button onclick="openSection('letter')">✍️ Тёплое письмо</button>
+  </div>
+
+  <!-- Комплименты -->
+  <div class="section" id="compliments">
+    <h2>💌 Комплименты</h2>
+    <div class="text-area">
+      <p id="complimentText"></p>
+    </div>
+    <div class="button-row">
+      <button onclick="newCompliment()">Сказать ещё</button>
+      <button class="back-button" onclick="back()">⬅ Назад</button>
+    </div>
+  </div>
+
+
+  <!-- Гороскоп -->
+  <div class="section" id="horoscope">
+    <h2>🔮 Твой гороскоп</h2>
+    <div class="text-area">
+      <p id="horoscopeText"></p>
+    </div>
+    <div class="button-row">
+      <button onclick="newHoroscope()">Узнать предсказание</button>
+      <button class="back-button" onclick="back()">⬅ Назад</button>
+    </div>
+  </div>
+
+  <!-- Котик -->
+  <div class="section" id="cat">
+    <h2>🐱 Погладь щеночка</h2>
+    <div class="cat-container" style="display: flex; justify-content: center; align-items: center; flex: 1;">
+      <img src="puppy.png" class="cat" onclick="petCat()">
+    </div>
+    <button class="back-button single" onclick="back()">⬅ Назад</button>
+  </div>
+
+  <!-- Письмо -->
+  <div class="section" id="letter">
+    <h2>✍️ Тёплое письмо</h2>
+    <div class="text-area">
+      <p id="letterText" class="letter" style="display: none;"></p>
+    </div>
+    <div class="button-row">
+      <button onclick="startLetter()">Прочитать</button>
+      <button class="back-button" onclick="back()">⬅ Назад</button>
+    </div>
+  </div>
+
+  <script>
+    // Навигация
+    function openSection(id) {
+      document.querySelectorAll('.menu, .section').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      // Скрываем фоновые сердечки при переходе в секцию
+      document.body.classList.add('background-hearts-hidden');
+    }
+
+    // Комплименты (исключаем повтор)
+    const compliments = [
+      "Ты украшаешь мой день 🌸",
+      "Твоя улыбка сильнее кофе ☕",
+      "Я счастлив, что мы снова рядом 💕",
+      "Ты — моя удача ✨",
+      "С тобой всё кажется легче 🌈"
+    ];
+    let lastCompliment = "";
+    function newCompliment() {
+      let c;
+      do { c = compliments[Math.floor(Math.random() * compliments.length)]; }
+      while (c === lastCompliment);
+      lastCompliment = c;
+      document.getElementById('complimentText').textContent = c;
+    }
+    newCompliment();
+
+
+    // Гороскоп
+    const horoscopes = [
+      "Сегодня тебе гарантированы улыбки 💕",
+      "Впереди сюрприз от меня 🎁",
+      "День принесёт тепло и нежность 🌸",
+      "Ты услышишь важные слова ✨",
+      "Сегодня тебя ждёт чудо 🌈"
+    ];
+    function newHoroscope() {
+      document.getElementById('horoscopeText').textContent =
+        horoscopes[Math.floor(Math.random() * horoscopes.length)];
+    }
+
+    // Котик
+    function petCat() {
+      const catContainer = document.querySelector('.cat-container');
+      
+      // Разные цвета и эмодзи сердечек
+      const heartOptions = [
+        { emoji: "💖", color: "#ff69b4" }, // Hot pink
+        { emoji: "💕", color: "#ff1493" }, // Deep pink
+        { emoji: "💗", color: "#ffc0cb" }, // Pink
+        { emoji: "💘", color: "#ff6b9d" }, // Rose pink
+        { emoji: "💝", color: "#ffb6c1" }  // Light pink
+      ];
+      
+      // Создаем несколько сердечек
+      for (let i = 0; i < 5; i++) {
+        const heart = document.createElement("div");
+        heart.className = "hearts";
+        
+        // Выбираем случайное сердечко
+        const heartOption = heartOptions[Math.floor(Math.random() * heartOptions.length)];
+        heart.textContent = heartOption.emoji;
+        heart.style.color = heartOption.color;
+        
+        // Позиционируем сердечко случайно вокруг котика
+        const containerRect = catContainer.getBoundingClientRect();
+        const heartX = Math.random() * (catContainer.offsetWidth - 80) + 40;
+        const heartY = Math.random() * (catContainer.offsetHeight - 80) + 40;
+        
+        heart.style.left = heartX + "px";
+        heart.style.top = heartY + "px";
+        
+        // Добавляем небольшую задержку для каждого сердечка
+        setTimeout(() => {
+          catContainer.appendChild(heart);
+          setTimeout(() => heart.remove(), 2000);
+        }, i * 100);
+      }
+    }
+
+    // Письмо
+    const letter = "Я рад, что мы снова нашли друг друга 💌 Ты для меня очень дорога, и я хочу, чтобы у тебя всегда была улыбка 🌸";
+    let idx = 0;
+    let letterStarted = false;
+    
+    function startLetter() {
+      if (letterStarted) return;
+      letterStarted = true;
+      idx = 0;
+      document.getElementById("letterText").style.display = "block";
+      document.getElementById("letterText").textContent = "";
+      const interval = setInterval(()=>{
+        document.getElementById("letterText").textContent += letter[idx];
+        idx++;
+        if(idx >= letter.length) clearInterval(interval);
+      }, 60);
+    }
+    
+    // Сброс состояния письма при возврате в меню
+    function back() {
+      document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+      document.getElementById('menu').classList.add('active');
+      letterStarted = false; // Сбрасываем состояние письма
+      document.getElementById("letterText").style.display = "none"; // Скрываем текст письма
+      // Показываем фоновые сердечки при возврате в меню
+      document.body.classList.remove('background-hearts-hidden');
+    }
+  </script>
+</body>
+</html>
